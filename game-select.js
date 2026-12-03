@@ -1,6 +1,9 @@
 import { GESTURE, clampTurn, releaseStep, releaseVelocity } from './wheel-gesture.js';
 import { createGameHost } from './game-host.js';
 
+const SCROLL_STEP = 40;
+const SCROLL_IDLE_MS = 180;
+
 const initialize = function () {
 	const root = document.querySelector('.console');
 	const catalog = document.querySelector('.catalog');
@@ -52,6 +55,8 @@ const initialize = function () {
 	let backgroundIndex = 0;
 	let backgroundRevision = 0;
 	let gesture = null;
+	let scrollDistance = 0;
+	let lastScrollAt = 0;
 	const pointers = new Set();
 	const consumedPointers = new Set();
 	let releasedPointer = null;
@@ -90,6 +95,7 @@ const initialize = function () {
 		padChordUsed = false;
 	};
 	const cancelGesture = function () {
+		scrollDistance = 0;
 		if (!gesture) return;
 		const pointerId = gesture.id;
 		consumedPointers.add(pointerId);
@@ -165,7 +171,7 @@ const initialize = function () {
 			if (node instanceof HTMLElement) node.textContent = mode === 'gamepad' ? node.dataset.pad || '' : node.dataset.key || '';
 		});
 		find('.input-hint').textContent = mode === 'gamepad' ? 'D-pad / stick Browse · A Play · B Back'
-			: mode === 'touch' ? 'Swipe or tap a neighboring game' : '↑ ↓ / ← → Browse · Enter Play';
+			: mode === 'touch' ? 'Swipe or tap a neighboring game' : 'Scroll / arrows Browse · Enter Play';
 	};
 	const renderSelection = function () {
 		const game = current();
@@ -320,7 +326,24 @@ const initialize = function () {
 			if (key === 'f') { event.preventDefault(); fullscreen(); }
 		}
 	});
+	root.addEventListener('wheel', function (event) {
+		if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || gesture || host.active() || details.open) return;
+		// Read the unit first, then use the dominant axis so diagonal input isn't counted twice.
+		const mode = event.deltaMode;
+		const delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
+		if (!delta) return;
+		event.preventDefault();
+		const now = event.timeStamp;
+		if (now - lastScrollAt > SCROLL_IDLE_MS || delta * scrollDistance < 0) scrollDistance = 0;
+		lastScrollAt = now;
+		const scale = mode === WheelEvent.DOM_DELTA_LINE ? 16 : mode === WheelEvent.DOM_DELTA_PAGE ? SCROLL_STEP : 1;
+		scrollDistance += delta * scale;
+		if (Math.abs(scrollDistance) < SCROLL_STEP) return;
+		if (inputMode !== 'pointer') updatePrompts('pointer');
+		select(target + Math.sign(scrollDistance));
+	}, { passive: false });
 	root.addEventListener('pointerdown', function (event) {
+		scrollDistance = 0;
 		updatePrompts(event.pointerType === 'touch' ? 'touch' : 'pointer');
 		pointers.add(event.pointerId);
 		consumedPointers.delete(event.pointerId);
