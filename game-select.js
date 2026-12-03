@@ -1,5 +1,9 @@
 import { GESTURE, clampTurn, releaseStep, releaseVelocity } from './wheel-gesture.js';
 import { createGameHost } from './game-host.js';
+import arcadePipUrl from './assets/audio/arcade-pip.wav?inline';
+import deckEngageUrl from './assets/audio/play-deck-engage.wav?inline';
+import glassOpenUrl from './assets/audio/details-glass-open.wav?inline';
+import glassBackUrl from './assets/audio/details-glass-back.wav?inline';
 
 const SCROLL_STEP = 40;
 const SCROLL_IDLE_MS = 180;
@@ -36,6 +40,17 @@ const initialize = function () {
 		};
 	});
 	if (!games.length) return;
+	const arcadePip = new Audio(arcadePipUrl);
+	const deckEngage = new Audio(deckEngageUrl);
+	const glassOpen = new Audio(glassOpenUrl);
+	const glassBack = new Audio(glassBackUrl);
+	let activeSound;
+	const playSound = function (sound) {
+		if (activeSound !== sound) activeSound?.pause();
+		activeSound = sound;
+		sound.currentTime = 0;
+		sound.play().catch(function () { /* Keep launcher actions working when playback is blocked. */ });
+	};
 	const wheel = find('.wheel');
 	const details = find('.details-modal');
 	const detailShot = find('.detail-shot');
@@ -196,15 +211,19 @@ const initialize = function () {
 		find('#selected-title').animate([{ opacity: 0.3, transform: 'translateY(12px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 360 });
 		changeBackground(game);
 	};
-	const select = function (next, updateHash = true) {
+	const select = function (next, fromBrowse = true) {
 		if (host.active() || details.open) return;
 		cancelGesture();
 		const restore = discs.includes(document.activeElement);
+		const previousSelection = selected;
 		target = next;
 		selected = mod(next);
 		renderSelection();
 		if (restore) discs[selected].focus({ preventScroll: true });
-		if (updateHash) history.replaceState(null, '', `#${current().id}`);
+		if (fromBrowse) {
+			history.replaceState(null, '', `#${current().id}`);
+			if (selected !== previousSelection) playSound(arcadePip);
+		}
 	};
 	const readHash = function () {
 		if (host.active()) { history.replaceState(null, '', `#${current().id}`); return; }
@@ -245,11 +264,14 @@ const initialize = function () {
 		showShot();
 		details.showModal();
 		resetPad();
+		playSound(glassOpen);
 	};
 	const closeDetails = function () {
+		if (!details.open) return;
 		details.close();
 		find('.more').focus({ preventScroll: true });
 		resetPad();
+		playSound(glassBack);
 	};
 	const launch = function () {
 		if (host.active()) return;
@@ -257,6 +279,7 @@ const initialize = function () {
 		const rect = discs[selected].getBoundingClientRect();
 		root.classList.add('hosting');
 		host.launch(current(), rect);
+		playSound(deckEngage);
 	};
 	const toggleView = function () {
 		if (host.active() || details.open) return;
@@ -510,7 +533,14 @@ const initialize = function () {
 		raf = requestAnimationFrame(tick);
 	};
 	const observer = new ResizeObserver(resize);
-	const suspend = function () { cancelGesture(); pointers.clear(); resetPad(); cancelAnimationFrame(raf); lastTime = 0; };
+	const suspend = function () {
+		cancelGesture();
+		pointers.clear();
+		resetPad();
+		cancelAnimationFrame(raf);
+		lastTime = 0;
+		activeSound?.pause();
+	};
 	window.addEventListener('blur', function () { cancelGesture(); pointers.clear(); resetPad(); });
 	document.addEventListener('visibilitychange', function () {
 		if (document.hidden) suspend();
