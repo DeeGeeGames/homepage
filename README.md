@@ -46,6 +46,12 @@ No independent game repos or integration contracts are changed. For fully coordi
 
 Local Chromium verification on 2026-11-15 loaded real embedded documents for Math Marsh, Starward Tide, Gateward, Heavy Rig, Dreadwake and Power Up; this is not full gameplay/hardware acceptance. Reactionator failed TLS hostname validation (`ERR_CERT_COMMON_NAME_INVALID`): its domain/certificate configuration needs repair in its hosting setup. All or Nothing returned a Cloudflare challenge (HTTP 403) with `X-Frame-Options: SAMEORIGIN`, which Chromium refused to embed. Its owner needs an edge/challenge configuration that permits the intended launcher origin before embedding can work; the catalog and standalone destination are preserved. Both failures can still dispatch iframe `load`. Cross-origin autofocus was also blocked in Starward Tide during initial loading; Enter game transfers frame focus explicitly.
 
+## X Player Card preview
+
+Share `https://deegeegames.com/play-on-x/` in a regular X post to try the Player Card. The static share page points directly to the existing arcade at a declared 640 × 480, without a separate copy of the catalog. Opening the share link directly offers a plain link to the arcade. Sharing the homepage itself still uses the large image card.
+
+After deploying, verify the share page as Twitterbot, then try the card in a real X post on web and mobile. X chooses how the card opens, and its frame can impose additional restrictions on the games. The existing **Open standalone** link remains available when a game cannot run in the frame.
+
 ## Analytics
 
 The site uses the standard [Google tag for GA4](https://developers.google.com/tag-platform/gtagjs) to record page views. Enable [Enhanced measurement](https://support.google.com/analytics/answer/9216061) in the GA4 web data stream to also measure outbound game/Steam/source links and scrolls without custom event code.
