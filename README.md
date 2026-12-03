@@ -35,6 +35,8 @@ The launcher uses the available viewport directly. TV/desktop places the title l
 
 Existing `#games`, `#arcade`, `#experiments`, `#experiments-heading`, and game-heading fragments remain supported; `#heavy-rig-title` also accepts the existing `#iron-wake-title` entry. Selection replaces the fragment without adding history entries. Steam, source, playground, and standalone links retain their destinations. Prototype/status labels remain explicit.
 
+Launcher sound effects play on a committed title change, an in-page game launch, and opening or backing out of Details. Launching from Details plays only the launch cue. The browser may keep cues silent until a click, key press, or tap, even if scrolling and controller navigation already work.
+
 ## Embedded games
 
 `game-host.js` creates one iframe for the selected HTTPS catalog URL. Launch expands from the selected disc, starts the actual request immediately, and offers **Show game**, **Open standalone**, and **Game menu**. A real iframe `load` event changes the wording to **Game page loaded / Enter game**; it never establishes asset readiness. After 18 seconds without that event the host reports a slow connection, with the same escape routes. An observable iframe error reports failure. Browsers can dispatch `load` for an error document and cannot expose every cross-origin certificate, framing-policy, network, or application error: standalone remains available at every stage. No screenshot, timer, or invented messaging event is used as playable readiness.

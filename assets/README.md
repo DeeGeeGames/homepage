@@ -34,3 +34,7 @@ Official All or Nothing source images (downloaded 2026-11-08 and resized from 19
 1. https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/4537590/45037abdee35aa9d45def1e82d3be8153e1c4c12/ss_45037abdee35aa9d45def1e82d3be8153e1c4c12.1920x1080.jpg?t=1792555268
 2. https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/4537590/9a06f3288f50a82044b7057edcb56894679e9a7b/ss_9a06f3288f50a82044b7057edcb56894679e9a7b.1920x1080.jpg?t=1792555268
 3. https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/4537590/38300a7fb505ba17436cfc9e0a118169a56a0a86/ss_38300a7fb505ba17436cfc9e0a118169a56a0a86.1920x1080.jpg?t=1792555268
+
+## Launcher audio
+
+The four WAV files under `audio/` are original synthesized UI effects created for the launcher, with no third-party samples. Arcade pip plays on a title change, Deck engage on launch, and Glass pair supplies separate open and back sounds for Details.
