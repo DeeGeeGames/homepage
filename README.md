@@ -82,9 +82,9 @@ The main game entries in `index.html` have independent web and Steam actions, wi
 
 When a web game launches, replace “Web coming soon” with the same browser icon and “Play in browser” link as All or Nothing. For a public Steam listing, use the Steam logo and “View on Steam”, including unreleased games.
 
-## Prototypes and experiments
+## Early builds and experiments
 
-The four prototypes follow the four main games in the selector. Explicit prototype labels, work-in-progress notes, input hints, and “Try prototype” actions identify unfinished projects. Without JavaScript they remain a separate “Prototypes & experiments” section. Non-initial artwork in the fallback catalog is lazy-loaded.
+The four early builds follow the four main games in the selector. Rim badges identify Heavy Rig as Alpha and Gateward, Dreadwake, and Power Up as Prototype. Details retains the status, work-in-progress note, and input hints. Without JavaScript, the “Early builds & experiments” section shows the status and “Try alpha” or “Try prototype” actions. Non-initial artwork in the fallback catalog is lazy-loaded.
 
 Gateward has its own destination at [gateward.deegeegames.com](https://gateward.deegeegames.com/). Heavy Rig (formerly Iron Wake) is at [heavyrig.deegeegames.com](https://heavyrig.deegeegames.com/). The playground at [experiments.deegeegames.com](https://experiments.deegeegames.com/) hosts Dreadwake (`/games/dreadwake/`) and Power Up (`/games/power-up/`). Keep these entries aligned with the playground catalog when projects are added, renamed, or removed. Starward Tide, Gateward, Dreadwake, and Heavy Rig use fresh gameplay thumbnails. Heavy Rig’s gallery includes the current battlefield, Mech Bay, and frontier contracts.
 

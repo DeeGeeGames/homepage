@@ -28,7 +28,7 @@ const initialize = function () {
 			description: panel.querySelector('.description')?.textContent?.trim() || '',
 			input: panel.querySelector('.input-note')?.textContent?.trim() || '',
 			artNote: panel.querySelector('figcaption')?.textContent?.trim() || '',
-			prototype: panel.dataset.kind === 'prototype',
+			earlyBuild: panel.dataset.kind === 'prototype' || panel.dataset.kind === 'alpha',
 			shots: screenshots.length ? screenshots : [image],
 		};
 	});
@@ -129,6 +129,12 @@ const initialize = function () {
 		label.textContent = game.name;
 		face.append(image, shade, number, label);
 		button.append(ring, face);
+		if (game.earlyBuild) {
+			const badge = document.createElement('span');
+			badge.className = 'disc-badge';
+			badge.textContent = game.status;
+			button.append(badge);
+		}
 		button.addEventListener('click', function () {
 			if (host.active() || details.open) return;
 			if (selected === index) launch();
@@ -167,7 +173,9 @@ const initialize = function () {
 		find('#selected-title').textContent = game.name;
 		find('.genre').textContent = game.genre;
 		find('.description').textContent = game.description;
-		find('.status').textContent = game.status;
+		const status = find('.status');
+		status.textContent = game.status;
+		status.hidden = game.earlyBuild;
 		find('.count').textContent = String(selected + 1).padStart(2, '0');
 		find('.total').textContent = String(games.length).padStart(2, '0');
 		find('.orbit-core b').textContent = String(games.length).padStart(2, '0');
@@ -198,7 +206,7 @@ const initialize = function () {
 		const index = games.findIndex(function (game) { return game.id === hash || (hash === 'heavy-rig-title' && game.id === 'iron-wake-title'); });
 		if (details.open) details.close();
 		if (index >= 0) select(index, false);
-		else if (hash === 'experiments' || hash === 'experiments-heading') select(games.findIndex(function (game) { return game.prototype; }), false);
+		else if (hash === 'experiments' || hash === 'experiments-heading') select(games.findIndex(function (game) { return game.earlyBuild; }), false);
 	};
 	const showShot = function (offset = 0) {
 		const shots = current().shots;
@@ -216,7 +224,7 @@ const initialize = function () {
 		const game = current();
 		find('#detail-title').textContent = game.name;
 		find('.detail-description').textContent = game.description;
-		find('.detail-status').textContent = `${game.status}${game.prototype ? ' · Playable work in progress; features may change.' : ''}`;
+		find('.detail-status').textContent = `${game.status}${game.earlyBuild ? ' · Playable work in progress; features may change.' : ''}`;
 		find('.detail-input').textContent = [game.genre, game.input].filter(Boolean).join(' · ');
 		find('.artnote').textContent = game.artNote;
 		find('.destinations').replaceChildren(...Array.from(game.actions.querySelectorAll('a')).map(function (link) {
