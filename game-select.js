@@ -185,8 +185,10 @@ const initialize = function () {
 		root.querySelectorAll('[data-pad]').forEach(function (node) {
 			if (node instanceof HTMLElement) node.textContent = mode === 'gamepad' ? node.dataset.pad || '' : node.dataset.key || '';
 		});
-		find('.input-hint').textContent = mode === 'gamepad' ? 'D-pad / stick Browse · A Play · B Back'
-			: mode === 'touch' ? 'Swipe or tap a neighboring game' : 'Scroll / arrows Browse · Enter Play';
+		const hint = find('.input-hint');
+		hint.textContent = mode === 'gamepad' ? 'D-pad / stick Browse · A Play · B Back'
+			: mode === 'touch' ? 'Swipe or tap a neighboring game' : '';
+		hint.hidden = !hint.textContent;
 	};
 	const renderSelection = function () {
 		const game = current();
@@ -199,7 +201,6 @@ const initialize = function () {
 		status.hidden = game.earlyBuild;
 		find('.count').textContent = String(selected + 1).padStart(2, '0');
 		find('.total').textContent = String(games.length).padStart(2, '0');
-		find('.orbit-core b').textContent = String(games.length).padStart(2, '0');
 		Array.from(find('.dots').children).forEach(function (dot, index) { dot.classList.toggle('on', index === selected); });
 		discs.forEach(function (disc, index) {
 			disc.classList.toggle('selected', index === selected);
@@ -231,7 +232,11 @@ const initialize = function () {
 		const index = games.findIndex(function (game) { return game.id === hash || (hash === 'heavy-rig-title' && game.id === 'iron-wake-title'); });
 		if (details.open) details.close();
 		if (index >= 0) select(index, false);
-		else if (hash === 'experiments' || hash === 'experiments-heading') select(games.findIndex(function (game) { return game.earlyBuild; }), false);
+		else if (hash === 'experiments' || hash === 'experiments-heading') {
+			const firstExperiment = catalog.querySelector('#experiments .game-title');
+			const experimentIndex = games.findIndex(function (game) { return game.id === firstExperiment?.id; });
+			if (experimentIndex >= 0) select(experimentIndex, false);
+		}
 	};
 	const showShot = function (offset = 0) {
 		const shots = current().shots;
@@ -294,12 +299,15 @@ const initialize = function () {
 		const index = controls.indexOf(document.activeElement);
 		controls[mod(index + direction, controls.length)]?.focus();
 	};
-	const navigate = function (direction, horizontal = false) {
+	const browseDirection = function (amount, horizontal) {
+		return !cinema && !horizontal ? -amount : amount;
+	};
+	const navigate = function (direction, horizontal) {
 		const menu = host.menu();
 		if (menu) moveFocus(menu, direction);
 		else if (host.active()) return;
 		else if (details.open) { if (horizontal) showShot(direction); else moveFocus(details, direction); }
-		else select(target + direction);
+		else select(target + browseDirection(direction, horizontal));
 	};
 	const activate = function () {
 		const active = document.activeElement;
@@ -315,8 +323,8 @@ const initialize = function () {
 	find('.play').addEventListener('click', launch);
 	find('.more').addEventListener('click', showDetails);
 	find('.view').addEventListener('click', toggleView);
-	find('.previous').addEventListener('click', function () { navigate(-1); });
-	find('.next').addEventListener('click', function () { navigate(1); });
+	find('.previous').addEventListener('click', function () { select(target - 1); });
+	find('.next').addEventListener('click', function () { select(target + 1); });
 	find('.close').addEventListener('click', closeDetails);
 	find('.detail-play').addEventListener('click', launch);
 	find('.shot-prev').addEventListener('click', function () { showShot(-1); });
@@ -353,7 +361,8 @@ const initialize = function () {
 		if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || gesture || host.active() || details.open) return;
 		// Read the unit first, then use the dominant axis so diagonal input isn't counted twice.
 		const mode = event.deltaMode;
-		const delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
+		const vertical = Math.abs(event.deltaY) >= Math.abs(event.deltaX);
+		const delta = browseDirection(vertical ? event.deltaY : event.deltaX, !vertical);
 		if (!delta) return;
 		event.preventDefault();
 		const now = event.timeStamp;
@@ -477,9 +486,15 @@ const initialize = function () {
 		if (!padAvailable) return;
 		let pad;
 		try { pad = Array.from(navigator.getGamepads?.() || []).find(function (candidate) { return candidate?.connected && candidate.mapping === 'standard'; }); }
-		catch { padAvailable = false; find('.controller-status').textContent = 'Keyboard / touch'; return; }
+		catch { padAvailable = false; find('.controller-status').hidden = true; return; }
 		const id = pad ? `${pad.index}:${pad.id}` : '';
-		if (id !== padId) { resetPad(); padId = id; find('.controller-status').textContent = pad ? '● Controller connected' : 'Keyboard / controller'; }
+		if (id !== padId) {
+			resetPad();
+			padId = id;
+			const status = find('.controller-status');
+			status.textContent = pad ? '● Controller connected' : '';
+			status.hidden = !pad;
+		}
 		if (!pad) return;
 		const pressed = pad.buttons.map(function (button) { return button.pressed; });
 		const ax = pad.axes[0] || 0;
@@ -557,7 +572,6 @@ const initialize = function () {
 		raf = requestAnimationFrame(tick);
 	});
 	window.addEventListener('hashchange', readHash);
-	find('.clock').textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 	find('.menu-help').textContent = 'Save in the game before leaving. Hold controller View + Menu for the launcher menu. Games can also receive that chord.';
 	readHash();
 	angle = target;
