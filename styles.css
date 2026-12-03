@@ -65,6 +65,7 @@ p { line-height: 1.5; }
 .disc-shade { position: absolute; inset: 0; background: linear-gradient(0deg, #04101bf5, transparent 65%); }
 .disc-label { position: absolute; bottom: 12%; left: 9%; right: 9%; text-align: center; font-size: clamp(20px, 2.3vw, 44px); font-weight: 800; line-height: 1.05; letter-spacing: -.04em; text-shadow: 0 3px 12px #000; }
 .disc-number { position: absolute; left: 0; right: 0; top: 10%; text-align: center; color: #ffffffb0; font: 10px monospace; letter-spacing: 4px; }
+.disc-badge { position: absolute; z-index: 1; bottom: 1%; left: 50%; transform: translate(-50%, 50%); padding: .42em .72em; border-radius: 4px; outline: 2px solid #0e1820; background: #ffc875; color: #241609; font: 800 clamp(11px, calc(var(--disc-width) / 16), 17px)/1 Arial, sans-serif; letter-spacing: .085em; text-transform: uppercase; white-space: nowrap; pointer-events: none; }
 .disc-ring { position: absolute; inset: -4%; border: 2px solid transparent; border-radius: inherit; transition: border-color .35s, box-shadow .35s; pointer-events: none; }
 .game-disc.selected .disc-face img { filter: saturate(1.05); opacity: 1; }
 .game-disc.selected .disc-ring { border-color: var(--accent); box-shadow: 0 0 24px #d3ff8320, inset 0 0 20px #d3ff830b; }
@@ -222,6 +223,9 @@ dialog::backdrop { background: #020811d9; backdrop-filter: blur(16px); }
 [data-layout="landscape"] .detail-actions { gap: 12px; font-size: 11px; }
 [data-layout="landscape"] .destinations { gap: 16px; }
 @media (max-height: 660px) and (orientation: portrait) {
+	/* Leave space for the rim tab above the swipe hint in the compact wheel. */
+	[data-layout="phone"]:not(.cinema) .wheel { top: -4dvh; }
+	[data-layout="phone"]:not(.cinema) .direction { top: 42%; }
 	[data-layout="phone"] .selection { top: 65%; }
 	[data-layout="phone"] .counter { top: 59%; }
 	[data-layout="phone"] .swipe-hint { top: 55%; }
