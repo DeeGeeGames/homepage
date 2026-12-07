@@ -7,6 +7,7 @@ import glassBackUrl from './assets/audio/details-glass-back.wav?inline';
 
 const SCROLL_STEP = 40;
 const SCROLL_IDLE_MS = 180;
+const PREVIEW_DELAY_MS = 2000;
 
 const initialize = function () {
 	const root = document.querySelector('.console');
@@ -29,6 +30,7 @@ const initialize = function () {
 		const screenshots = Array.from(panel.querySelectorAll('.screenshots img')).filter(function (shot) { return shot instanceof HTMLImageElement; });
 		return {
 			id: heading.id, name: heading.textContent.trim(), image, url: url.href, actions,
+			preview: panel.dataset.preview,
 			accent: panel.dataset.accent || '#d3ff83',
 			status: panel.querySelector('.status')?.textContent?.trim() || '',
 			genre: panel.querySelector('.meta > span:not(.status)')?.textContent?.trim() || 'Prototype',
@@ -69,6 +71,9 @@ const initialize = function () {
 	let shotIndex = 0;
 	let backgroundIndex = 0;
 	let backgroundRevision = 0;
+	let previewIndex = -1;
+	let previewTimer = 0;
+	let previewVideo = null;
 	let gesture = null;
 	let scrollDistance = 0;
 	let lastScrollAt = 0;
@@ -124,6 +129,7 @@ const initialize = function () {
 			resetPad();
 			document.title = `${current().name} · DeeGee Games`;
 			root.classList.remove('hosting');
+			updatePreview();
 			find('.play').focus({ preventScroll: true });
 			root.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 450 });
 		},
@@ -166,6 +172,52 @@ const initialize = function () {
 		find('.dots').append(dot);
 		return button;
 	});
+	const stopPreview = function () {
+		clearTimeout(previewTimer);
+		previewIndex = -1;
+		const video = previewVideo;
+		previewVideo = null;
+		if (!video) return;
+		video.pause();
+		video.removeAttribute('src');
+		video.load();
+		video.remove();
+	};
+	const updatePreview = function () {
+		const src = current().preview;
+		if (!src || stopped || document.hidden || details.open || host.active()) {
+			stopPreview();
+			return;
+		}
+		if (previewIndex === selected) return;
+		stopPreview();
+		const artwork = discs[selected].querySelector('.disc-face img');
+		if (!artwork) return;
+		previewIndex = selected;
+		previewTimer = window.setTimeout(function () {
+			if (document.hidden) {
+				stopPreview();
+				return;
+			}
+			const video = document.createElement('video');
+			video.className = 'disc-preview';
+			video.defaultMuted = true;
+			video.muted = true;
+			video.playsInline = true;
+			video.loop = true;
+			const fallback = function () {
+				if (previewVideo === video) stopPreview();
+			};
+			video.addEventListener('error', fallback, { once: true });
+			video.addEventListener('playing', function () {
+				if (previewVideo === video) video.classList.add('playing');
+			}, { once: true });
+			previewVideo = video;
+			artwork.after(video);
+			video.src = src;
+			video.play().catch(fallback);
+		}, PREVIEW_DELAY_MS);
+	};
 	const changeBackground = function (game) {
 		const revision = ++backgroundRevision;
 		const image = new Image();
@@ -220,6 +272,7 @@ const initialize = function () {
 		target = next;
 		selected = mod(next);
 		renderSelection();
+		updatePreview();
 		if (restore) discs[selected].focus({ preventScroll: true });
 		if (fromBrowse) {
 			history.replaceState(null, '', `#${current().id}`);
@@ -268,6 +321,7 @@ const initialize = function () {
 		shotIndex = 0;
 		showShot();
 		details.showModal();
+		stopPreview();
 		resetPad();
 		playSound(glassOpen);
 	};
@@ -280,6 +334,7 @@ const initialize = function () {
 	};
 	const launch = function () {
 		if (host.active()) return;
+		stopPreview();
 		if (details.open) details.close();
 		const rect = discs[selected].getBoundingClientRect();
 		root.classList.add('hosting');
@@ -332,6 +387,7 @@ const initialize = function () {
 	find('.fullscreen').addEventListener('click', fullscreen);
 	find('.fullscreen').hidden = !document.fullscreenEnabled;
 	details.addEventListener('cancel', function (event) { event.preventDefault(); closeDetails(); });
+	details.addEventListener('close', updatePreview);
 	detailShot.addEventListener('error', function () { find('.shot-caption').textContent = 'Screenshot unavailable. Choose another view.'; });
 	root.addEventListener('keydown', function (event) {
 		if (event.altKey || event.ctrlKey || event.metaKey || (event.target instanceof Element && event.target.matches('input, textarea, select, [contenteditable]'))) return;
@@ -550,6 +606,7 @@ const initialize = function () {
 	const observer = new ResizeObserver(resize);
 	const suspend = function () {
 		cancelGesture();
+		stopPreview();
 		pointers.clear();
 		resetPad();
 		cancelAnimationFrame(raf);
@@ -559,7 +616,11 @@ const initialize = function () {
 	window.addEventListener('blur', function () { cancelGesture(); pointers.clear(); resetPad(); });
 	document.addEventListener('visibilitychange', function () {
 		if (document.hidden) suspend();
-		else if (!stopped) { cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
+		else if (!stopped) {
+			updatePreview();
+			cancelAnimationFrame(raf);
+			raf = requestAnimationFrame(tick);
+		}
 	});
 	window.addEventListener('pagehide', function () { stopped = true; suspend(); observer.disconnect(); host.teardown(); clearTimeout(toastTimer); });
 	window.addEventListener('pageshow', function (event) {
@@ -569,6 +630,7 @@ const initialize = function () {
 		observer.observe(root);
 		resize();
 		find('.play').focus();
+		updatePreview();
 		raf = requestAnimationFrame(tick);
 	});
 	window.addEventListener('hashchange', readHash);
@@ -579,6 +641,7 @@ const initialize = function () {
 	updatePrompts(inputMode);
 	root.hidden = false;
 	catalog.hidden = true;
+	updatePreview();
 	document.body.classList.add('enhanced');
 	observer.observe(root);
 	resize();
