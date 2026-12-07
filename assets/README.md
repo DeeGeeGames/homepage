@@ -44,7 +44,7 @@ The clips in `../public/previews/` start in gameplay and are reframed to keep th
 | `math-marsh.mp4` | 24.8 s | Arithmetic arcade gameplay cut from the official [Steam Gameplay Trailer](https://store.steampowered.com/app/4927380/Math_Marsh/). |
 | `all-or-nothing.mp4` | 16 s | Solo and local multiplayer boards cut from the official [Steam Release Trailer](https://store.steampowered.com/app/4537590/). |
 | `starward-tide.mp4` | 25 s | Recorded on the [browser build](https://starwardtide.deegeegames.com/) in First Command, with fleet dispatches and planet captures. |
-| `reactionator.mp4` | 22.7 s | Recorded on the [browser build](http://reactionator.deegeegames.com/) in four-player Circle among squares and Matching Pair rounds. |
+| `reactionator.mp4` | 15.7 s | Captured from the [Reactionator browser build](https://github.com/DeeGeeGames/Reactionator/tree/dd52531cfb3c08438613fe2fc002a112c25de18f). Four labeled four-player rounds show Circle among squares, Matching Flag, Matching Pair, and Mouse to Cheese, each with a scored answer. |
 | `gateward.mp4` | 22.2 s | Recorded on the [browser build](https://gateward.deegeegames.com/) during the Kepler and Iron Crossing convoy passages. |
 | `dreadwake.mp4` | 22.5 s | Recorded on the [browser build](https://experiments.deegeegames.com/games/dreadwake/) in Outer Picket and the independent repair-tender crossing. |
 | `heavy-rig.mp4` | 22.4 s | Cut from DeeGee Games’ December 2026 in-engine gameplay montage. Includes laser combat, convoy escort, the snowy battery, demolition, and the final rig fight. |
