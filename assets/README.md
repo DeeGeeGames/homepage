@@ -45,6 +45,9 @@ The clips in `../public/previews/` start in gameplay and are reframed to keep th
 | `all-or-nothing.mp4` | 16 s | Solo and local multiplayer boards cut from the official [Steam Release Trailer](https://store.steampowered.com/app/4537590/). |
 | `starward-tide.mp4` | 25 s | Recorded on the [browser build](https://starwardtide.deegeegames.com/) in First Command, with fleet dispatches and planet captures. |
 | `reactionator.mp4` | 22.7 s | Recorded on the [browser build](http://reactionator.deegeegames.com/) in four-player Circle among squares and Matching Pair rounds. |
+| `gateward.mp4` | 22.2 s | Recorded on the [browser build](https://gateward.deegeegames.com/) during the Kepler and Iron Crossing convoy passages. |
+| `dreadwake.mp4` | 22.5 s | Recorded on the [browser build](https://experiments.deegeegames.com/games/dreadwake/) in Outer Picket and the independent repair-tender crossing. |
+| `heavy-rig.mp4` | 22.4 s | Cut from DeeGee Games’ December 2026 in-engine gameplay montage. Includes laser combat, convoy escort, the snowy battery, demolition, and the final rig fight. |
 
 ## Launcher audio
 

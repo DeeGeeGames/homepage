@@ -39,7 +39,7 @@ Existing `#games`, `#arcade`, `#experiments`, `#experiments-heading`, and game-h
 
 Launcher sound effects play on a committed title change, an in-page game launch, and opening or backing out of Details. Launching from Details plays only the launch cue. The browser may keep cues silent until a click, key press, or tap, even if scrolling and controller navigation already work.
 
-The four Games entries show their artwork first, then fade to a silent, looping gameplay clip after two seconds on the same selection. Only the selected clip is requested, and the artwork stays visible if playback is unavailable. Early builds and experiments keep still artwork. The clip URLs are set in `index.html` and the files are served locally from `public/previews/`.
+Games show their artwork first, then fade to a silent, looping gameplay clip after one second on the same selection. Only the selected clip is requested, and the artwork stays visible if playback is unavailable. Power Up keeps still artwork. The clip URLs are set in `index.html` and the files are served locally from `public/previews/`.
 
 ## Embedded games
 
@@ -91,7 +91,7 @@ When a web game launches, replace “Web coming soon” with the same browser ic
 
 ## Early builds and experiments
 
-Rim badges identify Heavy Rig as Alpha and Starward Tide, Reactionator, Gateward, Dreadwake, and Power Up as Prototype. Details retains the status, work-in-progress note, and input hints. Without JavaScript, the “Early builds & experiments” section shows the status and “Try alpha” or “Try prototype” actions. Non-initial artwork in the fallback catalog is lazy-loaded.
+Rim badges identify Power Up as Experiment, Heavy Rig as Alpha, and Starward Tide, Reactionator, Gateward, and Dreadwake as Prototype. Details retains the status, work-in-progress note, and input hints. Without JavaScript, the “Early builds & experiments” section shows the status and “Try alpha” or “Try prototype” actions. Non-initial artwork in the fallback catalog is lazy-loaded.
 
 Gateward has its own destination at [gateward.deegeegames.com](https://gateward.deegeegames.com/). Heavy Rig (formerly Iron Wake) is at [heavyrig.deegeegames.com](https://heavyrig.deegeegames.com/). The playground at [experiments.deegeegames.com](https://experiments.deegeegames.com/) hosts Dreadwake (`/games/dreadwake/`) and Power Up (`/games/power-up/`). Keep these entries aligned with the playground catalog when projects are added, renamed, or removed. Starward Tide, Gateward, Dreadwake, and Heavy Rig use fresh gameplay thumbnails. Heavy Rig’s gallery includes the current battlefield, Mech Bay, and frontier contracts.
 
