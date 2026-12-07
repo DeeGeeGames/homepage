@@ -35,6 +35,17 @@ Official All or Nothing source images (downloaded 2026-11-08 and resized from 19
 2. https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/4537590/9a06f3288f50a82044b7057edcb56894679e9a7b/ss_9a06f3288f50a82044b7057edcb56894679e9a7b.1920x1080.jpg?t=1792555268
 3. https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/4537590/38300a7fb505ba17436cfc9e0a118169a56a0a86/ss_38300a7fb505ba17436cfc9e0a118169a56a0a86.1920x1080.jpg?t=1792555268
 
+## Wheel gameplay previews
+
+The clips in `../public/previews/` start in gameplay and are reframed to keep the main action near the center of the disc. They use H.264 MP4 with fast-start metadata and no audio tracks.
+
+| Clip | Duration | Footage |
+| --- | --- | --- |
+| `math-marsh.mp4` | 24.8 s | Arithmetic arcade gameplay cut from the official [Steam Gameplay Trailer](https://store.steampowered.com/app/4927380/Math_Marsh/). |
+| `all-or-nothing.mp4` | 16 s | Solo and local multiplayer boards cut from the official [Steam Release Trailer](https://store.steampowered.com/app/4537590/). |
+| `starward-tide.mp4` | 25 s | Recorded on the [browser build](https://starwardtide.deegeegames.com/) in First Command, with fleet dispatches and planet captures. |
+| `reactionator.mp4` | 22.7 s | Recorded on the [browser build](http://reactionator.deegeegames.com/) in four-player Circle among squares and Matching Pair rounds. |
+
 ## Launcher audio
 
 The four WAV files under `audio/` are original synthesized UI effects created for the launcher, with no third-party samples. Arcade pip plays on a title change, Deck engage on launch, and Glass pair supplies separate open and back sounds for Details.

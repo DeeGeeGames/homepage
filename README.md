@@ -39,6 +39,8 @@ Existing `#games`, `#arcade`, `#experiments`, `#experiments-heading`, and game-h
 
 Launcher sound effects play on a committed title change, an in-page game launch, and opening or backing out of Details. Launching from Details plays only the launch cue. The browser may keep cues silent until a click, key press, or tap, even if scrolling and controller navigation already work.
 
+The four Games entries show their artwork first, then fade to a silent, looping gameplay clip after two seconds on the same selection. Only the selected clip is requested, and the artwork stays visible if playback is unavailable. Early builds and experiments keep still artwork. The clip URLs are set in `index.html` and the files are served locally from `public/previews/`.
+
 ## Embedded games
 
 `game-host.js` creates one iframe for the selected HTTPS catalog URL. Launch expands from the selected disc, starts the actual request immediately, and offers **Show game**, **Open standalone**, and **Game menu**. A real iframe `load` event changes the wording to **Game page loaded / Enter game**; it never establishes asset readiness. After 18 seconds without that event the host reports a slow connection, with the same escape routes. An observable iframe error reports failure. Browsers can dispatch `load` for an error document and cannot expose every cross-origin certificate, framing-policy, network, or application error: standalone remains available at every stage. No screenshot, timer, or invented messaging event is used as playable readiness.
