@@ -7,7 +7,7 @@ import glassBackUrl from './assets/audio/details-glass-back.wav?inline';
 
 const SCROLL_STEP = 40;
 const SCROLL_IDLE_MS = 180;
-const PREVIEW_DELAY_MS = 2000;
+const PREVIEW_DELAY_MS = 1000;
 
 const initialize = function () {
 	const root = document.querySelector('.console');
