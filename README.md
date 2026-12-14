@@ -35,11 +35,11 @@ The launcher uses the available viewport directly. TV/desktop places the title l
 
 In Wheel view, the Up arrow, controller up, and on-screen up chevron select the next game. Down selects the previous game. Cinema view and dialogs keep their existing directions.
 
-Existing `#games`, `#arcade`, `#experiments`, `#experiments-heading`, and game-heading fragments remain supported; `#heavy-rig-title` also accepts the existing `#iron-wake-title` entry. Selection replaces the fragment without adding history entries. Steam, source, playground, and standalone links retain their destinations. Prototype/status labels remain explicit.
+Existing `#games`, `#arcade`, `#experiments`, `#experiments-heading`, and game-heading fragments remain supported; `#heavy-rig-title` also accepts the existing `#iron-wake-title` entry. Selection replaces the fragment without adding history entries. Steam, source, playground, and standalone links retain their destinations. The Experiments disc opens a second ring. Its discs have no text overlays. Build status remains available in Details and accessible names. Choose ← Games, Escape, Backspace or controller B to return to the collection disc. Reopening it restores the last selection during the session. The #experiments-ring fragment selects the collection on the main wheel.
 
 Launcher sound effects play on a committed title change, an in-page game launch, and opening or backing out of Details. Launching from Details plays only the launch cue. The browser may keep cues silent until a click, key press, or tap, even if scrolling and controller navigation already work.
 
-Games show their artwork first, then fade to a silent, looping gameplay clip after one second on the same selection. Only the selected clip is requested, and the artwork stays visible if playback is unavailable. Power Up keeps still artwork. The clip URLs are set in `index.html` and the files are served locally from `public/previews/`.
+Games show their artwork first, then fade to a silent, looping gameplay clip after one second on the same selection. Only the selected clip is requested, and the artwork stays visible if playback is unavailable. Games without a clip keep their still artwork. The clip URLs are set in `index.html` and the files are served locally from `public/previews/`.
 
 ## Embedded games
 
