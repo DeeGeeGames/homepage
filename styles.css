@@ -251,3 +251,20 @@ dialog::backdrop { background: #020811d9; backdrop-filter: blur(16px); }
 .catalog .launch { padding: 14px 24px; background: var(--accent); color: #142017; text-decoration: none; border-radius: 6px; }
 .catalog .game-title { font-size: 32px; }
 .catalog .description { font-size: 18px; }
+
+.ring-back { position: absolute; top: 5%; left: var(--pad); pointer-events: auto; background: #08121dcc; border-radius: 24px; }
+.ring-back:hover { border-color: var(--accent); }
+[data-layout="phone"] .ring-back { top: 3%; font-size: 14px; }
+.mosaic { display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); gap: 2px; }
+.mosaic img { min-width: 0; min-height: 0; }
+.mosaic .disc-label { font-size: calc(var(--disc-width) * .105) !important; }
+/* Frame the rig on the right of the cover, leaving the wordmark for Details. */
+.disc-face .iron-cathedral-art { object-position: right; transform-origin: right center; transform: scale(1.3); }
+.cinema .disc-face .iron-cathedral-art { transform: scale(2.1); }
+[data-layout="tv"]:not(.cinema) .selection h1 { font-size: min(7.7vw, 13.5dvh, 150px); }
+[data-layout="tv"]:not(.cinema) .description { font-size: min(1.55vw, 2.8dvh, 28px); }
+@media (max-height: 700px), (min-aspect-ratio: 2/1) {
+	[data-layout="tv"]:not(.cinema) .selection { top: 26%; }
+	[data-layout="tv"]:not(.cinema) .selection h1 { margin: 14px 0; font-size: min(7.7vw, 11.5dvh); }
+	[data-layout="tv"]:not(.cinema) .status { margin-top: 12px; }
+}

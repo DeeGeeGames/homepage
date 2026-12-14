@@ -28,6 +28,7 @@
 			<div class="ambient" aria-hidden="true"></div><div class="veil" aria-hidden="true"></div>
 			<header class="launcher-header" aria-label="Launcher controls">
 				<a class="brand" href="#games" aria-label="DeeGee Games library"><img src="./assets/deegee-games.svg" alt="DeeGee Games" width="2985" height="960"></a>
+				<button class="ring-back" type="button" hidden>← Games</button>
 				<div class="system"><span class="controller-status" hidden></span><button class="fullscreen" type="button" title="Fullscreen (F)" hidden>⛶</button></div>
 			</header>
 			<div class="orbit-guide" aria-hidden="true"></div><div class="orbit-core" aria-hidden="true"></div>
@@ -38,9 +39,9 @@
 			</section>
 			<button class="direction previous" type="button" aria-label="Previous game">⌃</button><button class="direction next" type="button" aria-label="Next game">⌄</button>
 			<p class="swipe-hint">Swipe to turn the wheel</p>
-			<div class="counter"><strong class="count">01</strong><span class="dash"></span><span class="total">08</span><div class="dots" aria-hidden="true"></div></div>
+			<div class="counter"><strong class="count">01</strong><span class="dash"></span><span class="total">05</span><div class="dots" aria-hidden="true"></div></div>
 			<footer class="prompts" aria-label="Library actions">
-				<button class="prompt primary play" type="button"><span class="key" data-pad="A" data-key="↵">↵</span>Play</button>
+				<button class="prompt primary play" type="button"><span class="key" data-pad="A" data-key="↵">↵</span><span class="play-label">Play</span></button>
 				<button class="prompt more" type="button"><span class="key blue" data-pad="X" data-key="X">X</span>Details</button>
 				<button class="prompt view" type="button"><span class="key yellow" data-pad="Y" data-key="Y">Y</span><span class="view-label">Cinema view</span></button>
 				<span class="input-hint" hidden></span>
@@ -144,6 +145,106 @@
 						</div>
 					</div>
 				</article>
+				<article class="game-panel" data-kind="alpha" data-accent="#ffb684" data-preview="./previews/heavy-rig.mp4" aria-labelledby="iron-wake-title">
+					<figure class="art">
+						<img src="./assets/thumbnails/heavy-rig.webp" alt="Heavy Rig alpha showing an armored mech defending a relay" width="480" height="300" draggable="false" decoding="async" loading="lazy">
+						<div aria-hidden="true" class="frame-corner"></div>
+						<figcaption>Alpha gameplay</figcaption>
+					</figure>
+					<div class="screenshots">
+						<img src="./assets/screenshots/heavy-rig-01.webp" alt="Garrison defense" width="1440" height="900" loading="lazy" decoding="async">
+						<img src="./assets/screenshots/heavy-rig-02.webp" alt="Kestrel in the Mech Bay" width="1440" height="900" loading="lazy" decoding="async">
+						<img src="./assets/screenshots/heavy-rig-03.webp" alt="Frontier contracts" width="1440" height="900" loading="lazy" decoding="async">
+					</div>
+					<div class="details">
+						<p class="meta">
+							<span class="status">Alpha</span>
+							<span>Mech combat / Company management</span>
+						</p>
+						<h2 class="game-title" id="iron-wake-title" tabindex="-1">Heavy Rig</h2>
+						<p class="description">Run a mercenary mech company. Equip your Rigs and take contracts across the frontier.</p>
+						<p class="early-build-note">Playable work in progress. Mechanics and features may change.</p>
+						<p class="input-note">Keyboard + mouse · Controller · Touch</p>
+						<div class="actions">
+							<a class="launch" href="https://heavyrig.deegeegames.com/" target="_blank" rel="noopener noreferrer" aria-label="Heavy Rig: Try alpha (opens in new tab)">
+								<span aria-hidden="true">▶</span> Try alpha <span aria-hidden="true">↗</span>
+							</a>
+						</div>
+					</div>
+				</article>
+			</section>
+			<section id="experiments" data-ring data-accent="#80eadb" aria-labelledby="experiments-heading">
+				<h2 id="experiments-heading">Experiments</h2>
+				<article class="game-panel" data-kind="prototype" data-accent="#ffca84" aria-labelledby="overburn-title">
+					<figure class="art">
+						<img src="./assets/overburn.webp" alt="Two fighters clash in a beam of blue and gold beneath a solar eclipse." width="640" height="360" draggable="false" decoding="async" loading="lazy">
+					</figure>
+					<div class="details">
+						<p class="meta"><span class="status">Experiment</span> <span>Beam duel</span></p>
+						<h2 class="game-title" id="overburn-title" tabindex="-1">Overburn</h2>
+						<p class="description">Face a stronger rival across a mountain chasm. Charge your beam, push past your limit, and decide how much life to burn.</p>
+						<p class="input-note">Keyboard + Mouse · Gamepad · Touch</p>
+						<div class="actions">
+							<a class="launch" href="https://experiments.deegeegames.com/games/overburn/" target="_blank" rel="noopener noreferrer" aria-label="Overburn: Play in browser (opens in new tab)">Play in browser ↗</a>
+						</div>
+					</div>
+				</article>
+				<article class="game-panel" data-kind="prototype" data-accent="#d7a2ff" aria-labelledby="hellrain-title">
+					<figure class="art">
+						<img src="./assets/hellrain.webp" alt="A gunship banking over Cinder Pass as a violet barrage strikes the swarm." width="1600" height="900" draggable="false" decoding="async" loading="lazy">
+					</figure>
+					<div class="details">
+						<p class="meta"><span class="status">Experiment</span> <span>Gunship defense</span></p>
+						<h2 class="game-title" id="hellrain-title" tabindex="-1">Hellrain</h2>
+						<p class="description">Fly above the evacuation route. Trace a barrage through the swarm, then race back to cover the convoy as your strikes land behind you.</p>
+						<p class="input-note">Keyboard + Mouse · Gamepad · Touch</p>
+						<div class="actions">
+							<a class="launch" href="https://experiments.deegeegames.com/games/hellrain/" target="_blank" rel="noopener noreferrer" aria-label="Hellrain: Play in browser (opens in new tab)">Play in browser ↗</a>
+						</div>
+					</div>
+				</article>
+				<article class="game-panel" data-kind="prototype" data-accent="#ffad77" aria-labelledby="iron-cathedral-title">
+					<figure class="art">
+						<img class="iron-cathedral-art" src="./assets/iron-cathedral.webp" alt="Iron Cathedral, a heavy rig and its allies firing into a swarm under a torn reactor hall roof." width="1280" height="720" draggable="false" decoding="async" loading="lazy">
+					</figure>
+					<div class="details">
+						<p class="meta"><span class="status">Experiment</span> <span>Last stand</span></p>
+						<h2 class="game-title" id="iron-cathedral-title" tabindex="-1">Iron Cathedral</h2>
+						<p class="description">Hold the breach with eleven allied rigs. Sweep the swarm out of the air and keep the reactor alive through a three-minute evacuation.</p>
+						<p class="input-note">Keyboard + Mouse · Gamepad · Touch</p>
+						<div class="actions">
+							<a class="launch" href="https://experiments.deegeegames.com/games/iron-cathedral/" target="_blank" rel="noopener noreferrer" aria-label="Iron Cathedral: Play in browser (opens in new tab)">Play in browser ↗</a>
+						</div>
+					</div>
+				</article>
+				<article class="game-panel" data-kind="prototype" data-accent="#ffd68c" aria-labelledby="broadside-title">
+					<figure class="art">
+						<img src="./assets/broadside.webp" alt="Fifty guns fire across the deck of an airborne fortress into a swarm beneath storm clouds." width="1100" height="619" draggable="false" decoding="async" loading="lazy">
+					</figure>
+					<div class="details">
+						<p class="meta"><span class="status">Experiment</span> <span>Fortress defense</span></p>
+						<h2 class="game-title" id="broadside-title" tabindex="-1">Broadside</h2>
+						<p class="description">Direct fifty guns with one aim point. Sweep the swarm, focus on a surge, and unleash a rolling broadside to buy the city time.</p>
+						<p class="input-note">Mouse · Keyboard · Gamepad · Touch</p>
+						<div class="actions">
+							<a class="launch" href="https://experiments.deegeegames.com/games/broadside/" target="_blank" rel="noopener noreferrer" aria-label="Broadside: Play in browser (opens in new tab)">Play in browser ↗</a>
+						</div>
+					</div>
+				</article>
+				<article class="game-panel" data-kind="prototype" data-accent="#85e7dd" aria-labelledby="breachline-title">
+					<figure class="art">
+						<img src="./assets/breachline.webp" alt="Breachline gameplay at the floodgate." width="1280" height="720" draggable="false" decoding="async" loading="lazy">
+					</figure>
+					<div class="details">
+						<p class="meta"><span class="status">Experiment</span> <span>Aerial defense</span></p>
+						<h2 class="game-title" id="breachline-title" tabindex="-1">Breachline</h2>
+						<p class="description">Track seismic warnings, intercept enemies emerging from burrows, and hold the floodgate until the evac lift departs.</p>
+						<p class="input-note">Mouse · Keyboard · Gamepad · Touch</p>
+						<div class="actions">
+							<a class="launch" href="https://experiments.deegeegames.com/games/breachline/" target="_blank" rel="noopener noreferrer" aria-label="Breachline: Play in browser (opens in new tab)">Play in browser ↗</a>
+						</div>
+					</div>
+				</article>
 				<article class="game-panel" data-kind="prototype" data-accent="#e9a9ff" data-preview="./previews/reactionator.mp4" aria-labelledby="reactionator-title">
 					<figure class="art reaction-art">
 						<img src="./assets/reactionator.webp" alt="Reactionator development screenshot showing the reaction game and player controls" width="1100" height="764" draggable="false" decoding="async" loading="lazy">
@@ -172,9 +273,6 @@
 						</div>
 					</div>
 				</article>
-			</section>
-			<section id="experiments" aria-labelledby="experiments-heading">
-				<h2 id="experiments-heading">Early builds &amp; experiments</h2>
 				<article class="game-panel" data-kind="prototype" data-accent="#ffc875" data-preview="./previews/gateward.mp4" aria-labelledby="gateward-title">
 					<figure class="art">
 						<img src="./assets/thumbnails/gateward.webp" alt="Gateward gameplay with a capital ship and escort fleet" width="480" height="300" draggable="false" decoding="async" loading="lazy">
@@ -225,33 +323,6 @@
 						<div class="actions">
 							<a class="launch" href="https://experiments.deegeegames.com/games/dreadwake/" target="_blank" rel="noopener noreferrer" aria-label="Dreadwake: Try prototype (opens in new tab)">
 								<span aria-hidden="true">▶</span> Try prototype <span aria-hidden="true">↗</span>
-							</a>
-						</div>
-					</div>
-				</article>
-				<article class="game-panel" data-kind="alpha" data-accent="#ffb684" data-preview="./previews/heavy-rig.mp4" aria-labelledby="iron-wake-title">
-					<figure class="art">
-						<img src="./assets/thumbnails/heavy-rig.webp" alt="Heavy Rig alpha showing an armored mech defending a relay" width="480" height="300" draggable="false" decoding="async" loading="lazy">
-						<div aria-hidden="true" class="frame-corner"></div>
-						<figcaption>Alpha gameplay</figcaption>
-					</figure>
-					<div class="screenshots">
-						<img src="./assets/screenshots/heavy-rig-01.webp" alt="Garrison defense" width="1440" height="900" loading="lazy" decoding="async">
-						<img src="./assets/screenshots/heavy-rig-02.webp" alt="Kestrel in the Mech Bay" width="1440" height="900" loading="lazy" decoding="async">
-						<img src="./assets/screenshots/heavy-rig-03.webp" alt="Frontier contracts" width="1440" height="900" loading="lazy" decoding="async">
-					</div>
-					<div class="details">
-						<p class="meta">
-							<span class="status">Alpha</span>
-							<span>Mech combat / Company management</span>
-						</p>
-						<h2 class="game-title" id="iron-wake-title" tabindex="-1">Heavy Rig</h2>
-						<p class="description">Run a mercenary mech company. Equip your Rigs and take contracts across the frontier.</p>
-						<p class="early-build-note">Playable work in progress. Mechanics and features may change.</p>
-						<p class="input-note">Keyboard + mouse · Controller · Touch</p>
-						<div class="actions">
-							<a class="launch" href="https://heavyrig.deegeegames.com/" target="_blank" rel="noopener noreferrer" aria-label="Heavy Rig: Try alpha (opens in new tab)">
-								<span aria-hidden="true">▶</span> Try alpha <span aria-hidden="true">↗</span>
 							</a>
 						</div>
 					</div>

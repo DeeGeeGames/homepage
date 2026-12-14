@@ -52,3 +52,7 @@ The clips in `../public/previews/` start in gameplay and are reframed to keep th
 ## Launcher audio
 
 The four WAV files under `audio/` are original synthesized UI effects created for the launcher, with no third-party samples. Arcade pip plays on a title change, Deck engage on launch, and Glass pair supplies separate open and back sounds for Details.
+
+## Experiments
+
+Overburn, Hellrain and Iron Cathedral use the original cover files from [DeeGeeGames/playground at a715e18](https://github.com/DeeGeeGames/playground/tree/a715e18/games). Broadside uses its preview image. Breachline uses a 1280 × 720 gameplay capture from a local build of the same revision.

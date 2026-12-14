@@ -18,7 +18,7 @@ const initialize = function () {
 		if (!(node instanceof HTMLElement)) throw new Error(`Missing launcher control: ${selector}`);
 		return node;
 	};
-	const games = Array.from(catalog.querySelectorAll('.game-panel')).map(function (panel) {
+	const readGame = function (panel) {
 		const heading = panel.querySelector('.game-title');
 		const image = panel.querySelector('.art img');
 		const play = panel.querySelector('.launch');
@@ -40,7 +40,32 @@ const initialize = function () {
 			earlyBuild: panel.dataset.kind === 'prototype' || panel.dataset.kind === 'alpha',
 			shots: screenshots.length ? screenshots : [image],
 		};
-	});
+	};
+	const locations = new Map();
+	const readRing = function (section, parent = null, parentIndex = 0) {
+		const ring = { parent, parentIndex, name: section.querySelector(':scope > h2')?.textContent || 'Games', entries: [], index: 0 };
+		for (const panel of section.querySelectorAll('.game-panel, [data-ring]')) {
+			if (panel.parentElement.closest('[data-ring], .catalog') !== section) continue;
+			const index = ring.entries.length;
+			if (panel.matches('[data-ring]')) {
+				const child = readRing(panel, ring, index);
+				if (!child.entries.length) continue;
+				const entry = {
+					id: panel.id + '-ring', name: child.name, child, image: child.entries[0].image,
+					accent: panel.dataset.accent, genre: 'Collection', status: '',
+					description: `${child.entries.length} games to try, from beam duels to party games.`,
+				};
+				locations.set(panel.id, { ring: child, index: 0 });
+				locations.set(panel.getAttribute('aria-labelledby'), { ring: child, index: 0 });
+				ring.entries.push(entry);
+			} else ring.entries.push(readGame(panel));
+			locations.set(ring.entries[index].id, { ring, index });
+		}
+		return ring;
+	};
+	const library = readRing(catalog);
+	let level = library;
+	let games = level.entries;
 	if (!games.length) return;
 	const arcadePip = new Audio(arcadePipUrl);
 	const deckEngage = new Audio(deckEngageUrl);
@@ -134,7 +159,8 @@ const initialize = function () {
 			root.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 450 });
 		},
 	});
-	const discs = games.map(function (game, index) {
+	let discs = [];
+	const createDisc = function (game, index) {
 		const button = document.createElement('button');
 		button.type = 'button';
 		button.className = 'game-disc';
@@ -144,34 +170,54 @@ const initialize = function () {
 		face.className = 'disc-face';
 		const image = document.createElement('img');
 		image.src = game.image.src;
+		image.className = game.image.className;
 		image.alt = '';
 		image.draggable = false;
-		const shade = document.createElement('span');
-		shade.className = 'disc-shade';
-		const number = document.createElement('span');
-		number.className = 'disc-number';
-		number.textContent = `${String(index + 1).padStart(2, '0')} / DEEGEE`;
-		const label = document.createElement('span');
-		label.className = 'disc-label';
-		label.textContent = game.name;
-		face.append(image, shade, number, label);
 		button.append(ring, face);
-		if (game.earlyBuild) {
-			const badge = document.createElement('span');
-			badge.className = 'disc-badge';
-			badge.textContent = game.status;
-			button.append(badge);
+		face.append(image);
+		if (game.child) {
+			face.classList.add('mosaic');
+			for (const entry of game.child.entries.slice(1, 4)) {
+				const tile = image.cloneNode();
+				tile.src = entry.image.src;
+				tile.className = entry.image.className;
+				face.append(tile);
+			}
+		}
+		if (!level.parent) {
+			const shade = document.createElement('span');
+			shade.className = 'disc-shade';
+			const number = document.createElement('span');
+			number.className = 'disc-number';
+			number.textContent = `${String(index + 1).padStart(2, '0')} / DEEGEE`;
+			const label = document.createElement('span');
+			label.className = 'disc-label';
+			label.textContent = game.name;
+			face.append(shade, number, label);
+			if (game.earlyBuild) {
+				const badge = document.createElement('span');
+				badge.className = 'disc-badge';
+				badge.textContent = game.status;
+				button.append(badge);
+			}
 		}
 		button.addEventListener('click', function () {
 			if (host.active() || details.open) return;
 			if (selected === index) launch();
 			else select(target + mod(index - selected + games.length / 2) - games.length / 2);
 		});
-		wheel.append(button);
-		const dot = document.createElement('i');
-		find('.dots').append(dot);
 		return button;
-	});
+	};
+	const mountRing = function () {
+		discs = games.map(createDisc);
+		wheel.replaceChildren(...discs);
+		find('.dots').replaceChildren(...games.map(function () { return document.createElement('i'); }));
+		wheel.setAttribute('aria-label', level.name);
+		find('.brand').hidden = Boolean(level.parent);
+		const backButton = find('.ring-back');
+		backButton.hidden = !level.parent;
+		if (level.parent) backButton.textContent = '← ' + level.parent.name;
+	};
 	const stopPreview = function () {
 		clearTimeout(previewTimer);
 		previewIndex = -1;
@@ -238,7 +284,7 @@ const initialize = function () {
 			if (node instanceof HTMLElement) node.textContent = mode === 'gamepad' ? node.dataset.pad || '' : node.dataset.key || '';
 		});
 		const hint = find('.input-hint');
-		hint.textContent = mode === 'gamepad' ? 'D-pad / stick Browse · A Play · B Back'
+		hint.textContent = mode === 'gamepad' ? 'D-pad / stick Browse · A Select · B Back'
 			: mode === 'touch' ? 'Swipe or tap a neighboring game' : '';
 		hint.hidden = !hint.textContent;
 	};
@@ -246,11 +292,15 @@ const initialize = function () {
 		const game = current();
 		root.style.setProperty('--accent', game.accent);
 		find('#selected-title').textContent = game.name;
-		find('.genre').textContent = game.genre;
+		find('.genre').textContent = level.parent ? `${level.name} / ${game.genre}` : game.genre;
+		find('.play-label').textContent = game.child ? 'Open' : 'Play';
+		const more = find('.more');
+		if (game.child && document.activeElement === more) discs[selected].focus({ preventScroll: true });
+		more.hidden = Boolean(game.child);
 		find('.description').textContent = game.description;
 		const status = find('.status');
 		status.textContent = game.status;
-		status.hidden = game.earlyBuild;
+		status.hidden = !game.status || game.earlyBuild;
 		find('.count').textContent = String(selected + 1).padStart(2, '0');
 		find('.total').textContent = String(games.length).padStart(2, '0');
 		Array.from(find('.dots').children).forEach(function (dot, index) { dot.classList.toggle('on', index === selected); });
@@ -258,7 +308,9 @@ const initialize = function () {
 			disc.classList.toggle('selected', index === selected);
 			disc.tabIndex = selected === index ? 0 : -1;
 			disc.setAttribute('aria-pressed', String(selected === index));
-			disc.setAttribute('aria-label', `${games[index].name}, ${games[index].status}${index === selected ? ', selected, play' : ', select'}`);
+			const entry = games[index];
+			const action = entry.child ? 'open' : 'play';
+			disc.setAttribute('aria-label', [entry.name, entry.status, index === selected ? 'selected, ' + action : 'select'].filter(Boolean).join(', '));
 		});
 		document.title = `${game.name} · DeeGee Games`;
 		find('#selected-title').animate([{ opacity: 0.3, transform: 'translateY(12px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 360 });
@@ -271,6 +323,7 @@ const initialize = function () {
 		const previousSelection = selected;
 		target = next;
 		selected = mod(next);
+		level.index = selected;
 		renderSelection();
 		updatePreview();
 		if (restore) discs[selected].focus({ preventScroll: true });
@@ -279,17 +332,39 @@ const initialize = function () {
 			if (selected !== previousSelection) playSound(arcadePip);
 		}
 	};
+	const changeRing = function (next, index, fromHash = false) {
+		const entering = next.parent === level;
+		stopPreview();
+		cancelGesture();
+		level = next;
+		games = level.entries;
+		angle = index;
+		mountRing();
+		select(index, false);
+		draw();
+		if (!fromHash) history.replaceState(null, '', '#' + current().id);
+		if (root.hidden) return;
+		discs[selected].focus({ preventScroll: true });
+		resetPad();
+		playSound(entering ? glassOpen : glassBack);
+		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		const center = pose(selected);
+		wheel.style.transformOrigin = `${center.x}px ${center.y}px`;
+		wheel.animate([
+			{ transform: entering ? 'scale(.45)' : 'scale(1.6)', opacity: 0 },
+			{ transform: 'scale(1)', opacity: 1 },
+		], { duration: 420, easing: 'cubic-bezier(.16, 1, .3, 1)' });
+	};
 	const readHash = function () {
-		if (host.active()) { history.replaceState(null, '', `#${current().id}`); return; }
+		if (host.active()) { history.replaceState(null, '', '#' + current().id); return; }
 		const hash = location.hash.slice(1);
-		const index = games.findIndex(function (game) { return game.id === hash || (hash === 'heavy-rig-title' && game.id === 'iron-wake-title'); });
+		const destination = ['games', 'arcade', ''].includes(hash)
+			? { ring: library, index: 0 }
+			: locations.get(hash === 'heavy-rig-title' ? 'iron-wake-title' : hash);
 		if (details.open) details.close();
-		if (index >= 0) select(index, false);
-		else if (hash === 'experiments' || hash === 'experiments-heading') {
-			const firstExperiment = catalog.querySelector('#experiments .game-title');
-			const experimentIndex = games.findIndex(function (game) { return game.id === firstExperiment?.id; });
-			if (experimentIndex >= 0) select(experimentIndex, false);
-		}
+		if (!destination) return;
+		if (destination.ring === level) select(destination.index, false);
+		else changeRing(destination.ring, destination.index, true);
 	};
 	const showShot = function (offset = 0) {
 		const shots = current().shots;
@@ -302,7 +377,7 @@ const initialize = function () {
 		find('.shot-next').hidden = shots.length < 2;
 	};
 	const showDetails = function () {
-		if (host.active() || details.open) return;
+		if (host.active() || details.open || current().child) return;
 		cancelGesture();
 		const game = current();
 		find('#detail-title').textContent = game.name;
@@ -334,6 +409,8 @@ const initialize = function () {
 	};
 	const launch = function () {
 		if (host.active()) return;
+		const child = current().child;
+		if (child) return changeRing(child, child.index);
 		stopPreview();
 		if (details.open) details.close();
 		const rect = discs[selected].getBoundingClientRect();
@@ -374,7 +451,9 @@ const initialize = function () {
 	const back = function () {
 		if (host.active()) host.back();
 		else if (details.open) closeDetails();
+		else if (level.parent) changeRing(level.parent, level.parentIndex);
 	};
+	find('.ring-back').addEventListener('click', back);
 	find('.play').addEventListener('click', launch);
 	find('.more').addEventListener('click', showDetails);
 	find('.view').addEventListener('click', toggleView);
@@ -501,7 +580,8 @@ const initialize = function () {
 		if (event.target === wheel && gesture?.id === event.pointerId) cancelGesture();
 	});
 	const pose = function (index) {
-		const a = (mod(index - angle + games.length / 2) - games.length / 2) * Math.PI * 2 / games.length;
+		// Keep neighbors in view even on short rings.
+		const a = (mod(index - angle + games.length / 2) - games.length / 2) * Math.PI * 2 / Math.max(8, games.length);
 		const c = Math.cos(a);
 		const s = Math.sin(a);
 		const front = Math.max(0, c);
@@ -635,6 +715,7 @@ const initialize = function () {
 	});
 	window.addEventListener('hashchange', readHash);
 	find('.menu-help').textContent = 'Save in the game before leaving. Hold controller View + Menu for the launcher menu. Games can also receive that chord.';
+	mountRing();
 	readHash();
 	angle = target;
 	renderSelection();
