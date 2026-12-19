@@ -47,7 +47,7 @@ The clips in `../public/previews/` start in gameplay and are reframed to keep th
 | `reactionator.mp4` | 15.7 s | Captured from the [Reactionator browser build](https://github.com/DeeGeeGames/Reactionator/tree/dd52531cfb3c08438613fe2fc002a112c25de18f). Four labeled four-player rounds show Circle among squares, Matching Flag, Matching Pair, and Mouse to Cheese, each with a scored answer. |
 | `gateward.mp4` | 22.2 s | Recorded on the [browser build](https://gateward.deegeegames.com/) during the Kepler and Iron Crossing convoy passages. |
 | `dreadwake.mp4` | 22.5 s | Recorded on the [browser build](https://experiments.deegeegames.com/games/dreadwake/) in Outer Picket and the independent repair-tender crossing. |
-| `heavy-rig.mp4` | 22.4 s | Cut from DeeGee Games’ December 2026 in-engine gameplay montage. Includes laser combat, convoy escort, the snowy battery, demolition, and the final rig fight. |
+| `heavy-rig.mp4` | 24.8 s | Gameplay from the December 18 Heavy Rig Steam trailer (91fc95e), cropped for the disc. Includes a desert duel, squad combat, convoy defense, a facility raid and a night battle. |
 
 ## Launcher audio
 
@@ -56,3 +56,5 @@ The four WAV files under `audio/` are original synthesized UI effects created fo
 ## Experiments
 
 Overburn, Hellrain and Iron Cathedral use the original cover files from [DeeGeeGames/playground at a715e18](https://github.com/DeeGeeGames/playground/tree/a715e18/games). Broadside uses its preview image. Breachline uses a 1280 × 720 gameplay capture from a local build of the same revision.
+
+The nine additions from Sunderlight through Skybreak use [Playground artwork at 0678b9a](https://github.com/DeeGeeGames/playground/tree/0678b9a/games). Sunbell Express uses `sunbell/public/art/0.webp`. The other eight use each game’s `public/cover.webp`. Images wider than 1100 pixels were resized to 1100 × 619.
