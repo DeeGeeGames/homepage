@@ -288,6 +288,12 @@ const initialize = function () {
 			: mode === 'touch' ? 'Swipe or tap a neighboring game' : '';
 		hint.hidden = !hint.textContent;
 	};
+	const positionSteamLink = function (link) {
+		const focused = document.activeElement === link;
+		if (layout === 'tv') find('.selection').append(link);
+		else find('.play').after(link);
+		if (focused) link.focus({ preventScroll: true });
+	};
 	const renderSelection = function () {
 		const game = current();
 		root.style.setProperty('--accent', game.accent);
@@ -298,9 +304,15 @@ const initialize = function () {
 		if (game.child && document.activeElement === more) discs[selected].focus({ preventScroll: true });
 		more.hidden = Boolean(game.child);
 		find('.description').textContent = game.description;
+		const steam = game.actions?.querySelector('a.steam');
+		root.querySelectorAll('.steam').forEach(function (link) { link.remove(); });
+		if (steam) {
+			positionSteamLink(steam.cloneNode(true));
+			find('.detail-play').after(steam.cloneNode(true));
+		}
 		const status = find('.status');
 		status.textContent = game.status;
-		status.hidden = !game.status || game.earlyBuild;
+		status.hidden = !game.status || game.earlyBuild || Boolean(steam);
 		find('.count').textContent = String(selected + 1).padStart(2, '0');
 		find('.total').textContent = String(games.length).padStart(2, '0');
 		Array.from(find('.dots').children).forEach(function (dot, index) { dot.classList.toggle('on', index === selected); });
@@ -319,7 +331,7 @@ const initialize = function () {
 	const select = function (next, fromBrowse = true) {
 		if (host.active() || details.open) return;
 		cancelGesture();
-		const restore = discs.includes(document.activeElement);
+		const restore = discs.includes(document.activeElement) || document.activeElement?.matches('.steam');
 		const previousSelection = selected;
 		target = next;
 		selected = mod(next);
@@ -385,7 +397,7 @@ const initialize = function () {
 		find('.detail-status').textContent = `${game.status}${game.earlyBuild ? ' · Playable work in progress; features may change.' : ''}`;
 		find('.detail-input').textContent = [game.genre, game.input].filter(Boolean).join(' · ');
 		find('.artnote').textContent = game.artNote;
-		find('.destinations').replaceChildren(...Array.from(game.actions.querySelectorAll('a')).map(function (link) {
+		find('.destinations').replaceChildren(...Array.from(game.actions.querySelectorAll('a:not(.steam)')).map(function (link) {
 			const clone = link.cloneNode(true);
 			if (clone instanceof HTMLAnchorElement) {
 				clone.className = '';
@@ -607,7 +619,11 @@ const initialize = function () {
 		width = root.clientWidth;
 		height = root.clientHeight;
 		layout = height > width ? 'phone' : height < 540 || width < 1000 ? 'landscape' : 'tv';
-		root.dataset.layout = layout;
+		if (root.dataset.layout !== layout) {
+			root.dataset.layout = layout;
+			const steam = root.querySelector('.selection .steam, .prompts .steam');
+			if (steam) positionSteamLink(steam);
+		}
 		discWidth = layout === 'phone' ? Math.min(width * 0.615, height * 0.325, 400) : layout === 'landscape' ? Math.min(width * 0.237, height * 0.515) : Math.min(width * 0.235, height * 0.42);
 		discHeight = discWidth;
 		if (cinema) {

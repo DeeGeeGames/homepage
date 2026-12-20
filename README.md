@@ -79,15 +79,18 @@ Namecheap BasicDNS hosts the zone. The apex (`@`) uses GitHub Pages A records `1
 
 ## Game availability
 
-The main game entries in `index.html` have independent web and Steam actions, with a GitHub source link underneath. Keep unavailable destinations as native disabled buttons. Replace a disabled button with a labeled link only when the destination is public and ready.
+The game entries in `index.html` have separate browser, Steam and source links. Keep unavailable web destinations as native disabled buttons until they are public and ready.
 
-- **All or Nothing:** browser release at `https://allornothing.app/`; Steam app `4537590`. Keep the existing web address until a migration is agreed.
-- **Math Marsh:** browser release at `https://mathmarsh.deegeegames.com/`. Public unreleased Steam listing at `https://store.steampowered.com/app/4927380/Math_Marsh/`, linked as “View on Steam”. Math Marsh is the first entry and the default selection.
+Add an `a.steam` link to a game's `.actions` only when its Steam page is public. Use **Wishlist on Steam** before release. Change the link text and label to **Buy on Steam** when players can purchase the game. The launcher shows the link below the description on desktop, beside **Play** on smaller screens and beside **Play here** in Details. Browser availability and early build labels stay independent of Steam.
+
+- **All or Nothing:** browser release at `https://allornothing.app/` and [available on Steam](https://store.steampowered.com/app/4537590/All_or_Nothing/). Keep the existing web address until a migration is agreed.
+- **Math Marsh:** browser release at `https://mathmarsh.deegeegames.com/` and [available on Steam](https://store.steampowered.com/app/4927380/Math_Marsh/). Math Marsh is the first entry and the default selection.
+- **Heavy Rig:** playable alpha in the browser and [available to wishlist on Steam](https://store.steampowered.com/app/5769650/Heavy_Rig/).
 - **Starward Tide:** in development, playable in the browser at `https://starwardtide.deegeegames.com/`. Source: `https://github.com/DeeGeeGames/starward-tide`. No Steam destination is advertised.
 
 - **Reactionator:** in development, follows Starward Tide. Browser: `https://reactionator.deegeegames.com/`. Source: `https://github.com/DeeGeeGames/Reactionator`. Local multiplayer reaction challenges for 2–4 players.
 
-When a web game launches, replace “Web coming soon” with the same browser icon and “Play in browser” link as All or Nothing. For a public Steam listing, use the Steam logo and “View on Steam”, including unreleased games.
+When a web game launches, replace “Web coming soon” with the same browser icon and “Play in browser” link as All or Nothing.
 
 ## Early builds and experiments
 
