@@ -22,6 +22,12 @@ bun run preview
 
 `check` validates the HTML; `build` writes the deployable site to `dist/`. There is no TypeScript to typecheck. Run all three checks before submitting a pull request. GitHub Actions runs these checks on pull requests and pushes to `master`.
 
+## Shareable URLs
+
+After Vite bundles the site, `build-game-pages.js` generates a static `/games/<slug>/index.html` for every game and collection. GitHub Pages can serve these paths directly. Each page includes a canonical URL, Open Graph and X card metadata using the catalog copy and bundled artwork. Check the built output with `bun run preview` when reviewing metadata.
+
+Keep heading IDs stable. `game-path.js` derives slugs from those IDs and maps the historical Iron Wake ID to `/games/heavy-rig/`.
+
 ## Game launcher
 
 `index.html` remains the source of truth for names, statuses, artwork, screenshots, and destinations. `game-select.js` builds the rotating circular wheel from those articles. The original scrollable catalog remains available without JavaScript. No runtime dependencies were added.
@@ -35,7 +41,7 @@ The launcher uses the available viewport directly. TV/desktop places the title l
 
 In Wheel view, the Up arrow, controller up, and on-screen up chevron select the next game. Down selects the previous game. Cinema view and dialogs keep their existing directions.
 
-Existing `#games`, `#arcade`, `#experiments`, `#experiments-heading`, and game-heading fragments remain supported; `#heavy-rig-title` also accepts the existing `#iron-wake-title` entry. Selection replaces the fragment without adding history entries. Steam, source, playground, and standalone links retain their destinations. The Experiments disc opens a second ring. Its discs have no text overlays. Build status remains available in Details and accessible names. Choose ← Games, Escape, Backspace or controller B to return to the collection disc. Reopening it restores the last selection during the session. The #experiments-ring fragment selects the collection on the main wheel.
+Existing `#games`, `#arcade`, `#experiments`, `#experiments-heading`, and game-heading fragments remain supported; `#heavy-rig-title` also accepts the existing `#iron-wake-title` entry. The launcher converts these fragments to clean URLs. Browsing replaces the current entry. Selecting a different disc directly or changing rings adds a history entry. Back and Forward restore the selection, deferred until exit if a game is running. Steam, source, playground, and standalone links retain their destinations. The Experiments disc opens a second ring. Its discs have no text overlays. Build status remains available in Details and accessible names. Choose ← Games, Escape, Backspace or controller B to return to the collection disc. Reopening it restores the last selection during the session. The #experiments-ring fragment selects the collection on the main wheel.
 
 Launcher sound effects play on a committed title change, an in-page game launch, and opening or backing out of Details. Launching from Details plays only the launch cue. The browser may keep cues silent until a click, key press, or tap, even if scrolling and controller navigation already work.
 

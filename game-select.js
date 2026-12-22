@@ -1,3 +1,4 @@
+import { gamePath } from './game-path.js';
 import { GESTURE, clampTurn, releaseStep, releaseVelocity } from './wheel-gesture.js';
 import { createGameHost } from './game-host.js';
 import arcadePipUrl from './assets/audio/arcade-pip.wav?inline';
@@ -30,7 +31,7 @@ const initialize = function () {
 		const screenshots = Array.from(panel.querySelectorAll('.screenshots img')).filter(function (shot) { return shot instanceof HTMLImageElement; });
 		return {
 			id: heading.id, name: heading.textContent.trim(), image, url: url.href, actions,
-			preview: panel.dataset.preview,
+			preview: panel.dataset.preview && new URL(panel.dataset.preview, location.origin).href,
 			accent: panel.dataset.accent || '#d3ff83',
 			status: panel.querySelector('.status')?.textContent?.trim() || '',
 			genre: panel.querySelector('.meta > span:not(.status)')?.textContent?.trim() || 'Prototype',
@@ -42,6 +43,7 @@ const initialize = function () {
 		};
 	};
 	const locations = new Map();
+	const routes = new Map();
 	const readRing = function (section, parent = null, parentIndex = 0) {
 		const ring = { parent, parentIndex, name: section.querySelector(':scope > h2')?.textContent || 'Games', entries: [], index: 0 };
 		for (const panel of section.querySelectorAll('.game-panel, [data-ring]')) {
@@ -59,7 +61,10 @@ const initialize = function () {
 				locations.set(panel.getAttribute('aria-labelledby'), { ring: child, index: 0 });
 				ring.entries.push(entry);
 			} else ring.entries.push(readGame(panel));
-			locations.set(ring.entries[index].id, { ring, index });
+			const destination = { ring, index };
+			const id = ring.entries[index].id;
+			locations.set(id, destination);
+			routes.set(gamePath(id), destination);
 		}
 		return ring;
 	};
@@ -120,6 +125,11 @@ const initialize = function () {
 	let padAvailable = true;
 	const mod = function (value, count = games.length) { return ((value % count) + count) % count; };
 	const current = function () { return games[selected]; };
+	const writeLocation = function (push) {
+		const path = gamePath(current().id) + location.search;
+		if (push) history.pushState(null, '', path);
+		else history.replaceState(null, '', path);
+	};
 	const toast = function (message) {
 		const node = find('.toast');
 		node.textContent = message;
@@ -152,9 +162,8 @@ const initialize = function () {
 		cancelGesture, fullscreen, ownershipChanged: resetPad,
 		exited: function () {
 			resetPad();
-			document.title = `${current().name} · DeeGee Games`;
 			root.classList.remove('hosting');
-			updatePreview();
+			readLocation();
 			find('.play').focus({ preventScroll: true });
 			root.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 450 });
 		},
@@ -204,7 +213,7 @@ const initialize = function () {
 		button.addEventListener('click', function () {
 			if (host.active() || details.open) return;
 			if (selected === index) launch();
-			else select(target + mod(index - selected + games.length / 2) - games.length / 2);
+			else select(target + mod(index - selected + games.length / 2) - games.length / 2, 'push');
 		});
 		return button;
 	};
@@ -328,7 +337,7 @@ const initialize = function () {
 		find('#selected-title').animate([{ opacity: 0.3, transform: 'translateY(12px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 360 });
 		changeBackground(game);
 	};
-	const select = function (next, fromBrowse = true) {
+	const select = function (next, historyMode = 'replace') {
 		if (host.active() || details.open) return;
 		cancelGesture();
 		const restore = discs.includes(document.activeElement) || document.activeElement?.matches('.steam');
@@ -339,12 +348,12 @@ const initialize = function () {
 		renderSelection();
 		updatePreview();
 		if (restore) discs[selected].focus({ preventScroll: true });
-		if (fromBrowse) {
-			history.replaceState(null, '', `#${current().id}`);
+		if (historyMode) {
+			writeLocation(historyMode === 'push');
 			if (selected !== previousSelection) playSound(arcadePip);
 		}
 	};
-	const changeRing = function (next, index, fromHash = false) {
+	const changeRing = function (next, index, fromHistory = false) {
 		const entering = next.parent === level;
 		stopPreview();
 		cancelGesture();
@@ -354,7 +363,7 @@ const initialize = function () {
 		mountRing();
 		select(index, false);
 		draw();
-		if (!fromHash) history.replaceState(null, '', '#' + current().id);
+		if (!fromHistory) writeLocation(true);
 		if (root.hidden) return;
 		discs[selected].focus({ preventScroll: true });
 		resetPad();
@@ -367,16 +376,19 @@ const initialize = function () {
 			{ transform: 'scale(1)', opacity: 1 },
 		], { duration: 420, easing: 'cubic-bezier(.16, 1, .3, 1)' });
 	};
-	const readHash = function () {
-		if (host.active()) { history.replaceState(null, '', '#' + current().id); return; }
+	const readLocation = function () {
+		// Apply history changes on exit without interrupting a running game.
+		if (host.active()) return;
 		const hash = location.hash.slice(1);
-		const destination = ['games', 'arcade', ''].includes(hash)
-			? { ring: library, index: 0 }
-			: locations.get(hash === 'heavy-rig-title' ? 'iron-wake-title' : hash);
+		const home = { ring: library, index: 0 };
+		const legacy = ['games', 'arcade'].includes(hash)
+			? home : locations.get(hash === 'heavy-rig-title' ? 'iron-wake-title' : hash);
+		const destination = legacy || routes.get(location.pathname) || home;
 		if (details.open) details.close();
-		if (!destination) return;
 		if (destination.ring === level) select(destination.index, false);
 		else changeRing(destination.ring, destination.index, true);
+		if (legacy === home) history.replaceState(null, '', '/' + location.search);
+		else if (legacy) writeLocation(false);
 	};
 	const showShot = function (offset = 0) {
 		const shots = current().shots;
@@ -723,16 +735,18 @@ const initialize = function () {
 		if (!event.persisted) return;
 		stopped = false;
 		root.classList.remove('hosting');
+		readLocation();
 		observer.observe(root);
 		resize();
 		find('.play').focus();
 		updatePreview();
 		raf = requestAnimationFrame(tick);
 	});
-	window.addEventListener('hashchange', readHash);
+	window.addEventListener('popstate', readLocation);
+	window.addEventListener('hashchange', function () { if (location.hash) readLocation(); });
 	find('.menu-help').textContent = 'Save in the game before leaving. Hold controller View + Menu for the launcher menu. Games can also receive that chord.';
 	mountRing();
-	readHash();
+	readLocation();
 	angle = target;
 	renderSelection();
 	updatePrompts(inputMode);
