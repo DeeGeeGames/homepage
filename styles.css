@@ -194,6 +194,7 @@ dialog::backdrop { background: #020811d9; backdrop-filter: blur(16px); }
 [data-layout="phone"] .selection .eyebrow { justify-content: flex-start; font-size: 8px; letter-spacing: 1.8px; gap: 8px; margin: 0; }
 [data-layout="phone"] .selection .eyebrow::before { display: block; width: 18px; }
 [data-layout="phone"] .selection h1 { font-size: clamp(32px, min(11vw, 5.7dvh), 66px); line-height: .96; letter-spacing: -.045em; margin: 15px 0 0; }
+[data-layout="phone"] .selection .collection-title { font-size: min(9vw, 4.3dvh, 66px); margin-top: 6px; }
 [data-layout="phone"] .description, [data-layout="phone"] .status { display: none; }
 [data-layout="phone"] .prompts { bottom: max(3%, env(safe-area-inset-bottom)); left: var(--pad); right: var(--pad); gap: 10px; flex-wrap: wrap; }
 [data-layout="phone"] .prompt { height: 43px; display: flex; justify-content: center; border: 1px solid #ffffff20; border-radius: 9px; font-size: 13px; flex: 1; background: #ffffff06; }
@@ -295,7 +296,10 @@ dialog::backdrop { background: #020811d9; backdrop-filter: blur(16px); }
 .ring-back:hover { border-color: var(--accent); }
 [data-layout="phone"] .ring-back { top: 3%; font-size: 14px; }
 .mosaic { display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); gap: 2px; }
+.mosaic .disc-number { color: white; text-shadow: 0 1px 3px black, 0 0 6px black; }
 .mosaic img { min-width: 0; min-height: 0; }
+.mosaic img:first-child:nth-last-of-type(3) { grid-row: span 2; }
+.mosaic .iron-cathedral-art { transform: none !important; }
 .mosaic .disc-label { font-size: calc(var(--disc-width) * .105) !important; }
 /* Frame the rig on the right of the cover, leaving the wordmark for Details. */
 .disc-face .iron-cathedral-art { object-position: right; transform-origin: right center; transform: scale(1.3); }

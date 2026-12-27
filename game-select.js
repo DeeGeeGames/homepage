@@ -30,7 +30,7 @@ const initialize = function () {
 		const screenshots = Array.from(panel.querySelectorAll('.screenshots img')).filter(function (shot) { return shot instanceof HTMLImageElement; });
 		return {
 			id: heading.id, name: heading.textContent.trim(), image, url: url.href, actions,
-			preview: panel.dataset.preview,
+			category: panel.dataset.category, preview: panel.dataset.preview,
 			accent: panel.dataset.accent || '#d3ff83',
 			status: panel.querySelector('.status')?.textContent?.trim() || '',
 			genre: panel.querySelector('.meta > span:not(.status)')?.textContent?.trim() || 'Prototype',
@@ -42,28 +42,56 @@ const initialize = function () {
 		};
 	};
 	const locations = new Map();
-	const readRing = function (section, parent = null, parentIndex = 0) {
-		const ring = { parent, parentIndex, name: section.querySelector(':scope > h2')?.textContent || 'Games', entries: [], index: 0 };
-		for (const panel of section.querySelectorAll('.game-panel, [data-ring]')) {
-			if (panel.parentElement.closest('[data-ring], .catalog') !== section) continue;
-			const index = ring.entries.length;
-			if (panel.matches('[data-ring]')) {
-				const child = readRing(panel, ring, index);
-				if (!child.entries.length) continue;
-				const entry = {
-					id: panel.id + '-ring', name: child.name, child, image: child.entries[0].image,
-					accent: panel.dataset.accent, genre: 'Collection', status: '',
-					description: `${child.entries.length} games to try, from beam duels to party games.`,
-				};
-				locations.set(panel.id, { ring: child, index: 0 });
-				locations.set(panel.getAttribute('aria-labelledby'), { ring: child, index: 0 });
-				ring.entries.push(entry);
-			} else ring.entries.push(readGame(panel));
-			locations.set(ring.entries[index].id, { ring, index });
-		}
+	const createRing = function (name, entries, parent = null) {
+		const ring = { name, entries, parent, parentIndex: parent?.entries.length, index: 0 };
+		entries.forEach(function (entry, index) {
+			locations.set(entry.id, { ring, index });
+		});
 		return ring;
 	};
-	const library = readRing(catalog);
+	const addCollection = function (parent, id, name, entries, description, covers = entries, accent = covers[0].accent) {
+		const child = createRing(name, entries, parent);
+		const index = parent.entries.length;
+		parent.entries.push({
+			id: id + '-ring', name, child, image: covers[0].image, accent,
+			tiles: covers.slice(1, 4),
+			genre: (entries.length || covers.length) + ' games', status: '', description,
+		});
+		locations.set(id, { ring: child, index: 0 });
+		locations.set(id + '-ring', { ring: parent, index });
+		return child;
+	};
+	const library = createRing('Games', Array.from(catalog.querySelectorAll('.game-panel:not([data-ring] .game-panel)'), readGame));
+	const section = catalog.querySelector('[data-ring]');
+	const experiments = Array.from(section.querySelectorAll('.game-panel'), readGame);
+	if (experiments.length) {
+		const menu = addCollection(library, section.id, section.querySelector('h2').textContent,
+			[], 'Browse by category, see what’s new or explore the full collection.', experiments, section.dataset.accent);
+		locations.set(section.getAttribute('aria-labelledby'), { ring: menu, index: 0 });
+		const addGroup = function (key, name, entries, description) {
+			if (!entries.length) return;
+			// Original game fragments belong to All. Other views retain their own route on reload.
+			const games = key === 'all' ? entries : entries.map(function (game) {
+				return { ...game, id: key + '/' + game.id };
+			});
+			const covers = key === 'all' ? games.slice(-4) : games;
+			addCollection(menu, 'experiments-' + key, name, games, description, covers);
+		};
+		addGroup('recent', 'Recently Added', experiments.slice(0, 6), 'Try the latest additions to the playground.');
+		const categories = [
+			['space', 'Space & Exploration', 'Command starships, hunt outlaws and haul freight across the frontier.'],
+			['strategy', 'Strategy & Tactics', 'Plan your next turn, from a single mech skirmish to galactic conquest.'],
+			['fighting', 'Fighting & Duels', 'Chain aerial attacks, parry a rival or risk it all in a beam clash.'],
+			['defense', 'Defense', 'Hold the line against a swarm or escort a convoy to safety.'],
+			['vehicles', 'Vehicles & Flight', 'Pilot a mech, swing a salvage tug’s wrecking ball or skim a canyon.'],
+			['adventure', 'Adventure', 'Raise a shield, cast a spell or lead a wolf pack home.'],
+			['puzzles', 'Puzzles & Party', 'Solve puzzles at your own pace or race friends in a test of reflexes.'],
+		];
+		for (const [key, name, description] of categories) {
+			addGroup(key, name, experiments.filter(function (game) { return game.category === key; }), description);
+		}
+		addGroup('all', 'All Experiments', experiments, 'Browse every experiment in one continuous wheel.');
+	}
 	let level = library;
 	let games = level.entries;
 	if (!games.length) return;
@@ -177,19 +205,19 @@ const initialize = function () {
 		face.append(image);
 		if (game.child) {
 			face.classList.add('mosaic');
-			for (const entry of game.child.entries.slice(1, 4)) {
+			for (const entry of game.tiles) {
 				const tile = image.cloneNode();
 				tile.src = entry.image.src;
 				tile.className = entry.image.className;
 				face.append(tile);
 			}
 		}
-		if (!level.parent) {
+		if (!level.parent || game.child) {
 			const shade = document.createElement('span');
 			shade.className = 'disc-shade';
 			const number = document.createElement('span');
 			number.className = 'disc-number';
-			number.textContent = `${String(index + 1).padStart(2, '0')} / DEEGEE`;
+			number.textContent = level.parent ? game.genre : `${String(index + 1).padStart(2, '0')} / DEEGEE`;
 			const label = document.createElement('span');
 			label.className = 'disc-label';
 			label.textContent = game.name;
@@ -298,6 +326,7 @@ const initialize = function () {
 		const game = current();
 		root.style.setProperty('--accent', game.accent);
 		find('#selected-title').textContent = game.name;
+		find('#selected-title').classList.toggle('collection-title', Boolean(game.child));
 		find('.genre').textContent = level.parent ? `${level.name} / ${game.genre}` : game.genre;
 		find('.play-label').textContent = game.child ? 'Open' : 'Play';
 		const more = find('.more');
