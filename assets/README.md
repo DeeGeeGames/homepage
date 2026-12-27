@@ -58,3 +58,5 @@ The four WAV files under `audio/` are original synthesized UI effects created fo
 Overburn, Hellrain and Iron Cathedral use the original cover files from [DeeGeeGames/playground at a715e18](https://github.com/DeeGeeGames/playground/tree/a715e18/games). Broadside uses its preview image. Breachline uses a 1280 × 720 gameplay capture from a local build of the same revision.
 
 The nine additions from Sunderlight through Skybreak use [Playground artwork at 0678b9a](https://github.com/DeeGeeGames/playground/tree/0678b9a/games). Sunbell Express uses `sunbell/public/art/0.webp`. The other eight use each game’s `public/cover.webp`. Images wider than 1100 pixels were resized to 1100 × 619.
+
+The 13 additions from Meridian Fall through Thornveil use [Playground artwork at 2b8ada5](https://github.com/DeeGeeGames/playground/tree/2b8ada5/games). Moonforge uses `moonforge/public/art/cover.webp`. The others use each game’s `public/cover.webp`. Covers wider than 1100 pixels were resized to that width with their original aspect ratios.
