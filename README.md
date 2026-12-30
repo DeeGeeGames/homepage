@@ -63,6 +63,10 @@ After deploying, verify the share page as Twitterbot, then try the card in a rea
 
 The site uses the standard [Google tag for GA4](https://developers.google.com/tag-platform/gtagjs) to record page views. Enable [Enhanced measurement](https://support.google.com/analytics/answer/9216061) in the GA4 web data stream to also measure outbound game/Steam/source links and scrolls without custom event code.
 
+The homepage sends `game_launch` when it creates a Playground game iframe or someone follows a standalone game link. Browsing the collection, playing a preview, and entering an existing frame do not count. Only catalog games hosted at `experiments.deegeegames.com/games/<slug>/` qualify. Each request is distinct, so switching from the iframe to a standalone tab counts as a second launch.
+
+Use the same GA4 web stream as the Playground's `GA_MEASUREMENT_ID`. In GA4, register `game_id` (folder slug), `game_name` (display title), and `launch_mode` (`embedded` or `standalone`) as event-scoped custom dimensions. Compare launches here with `game_open` on the Playground by `game_id` and mode. Opens include direct visits and reloads. Neither event establishes that gameplay started.
+
 Set the public repository Actions variable `VITE_GA_MEASUREMENT_ID` in **Settings → Secrets and variables → Actions → Variables**. The Pages workflow passes it to Vite for builds from `master`; pull-request builds omit it. Changing the variable requires a new deployment to take effect. The ID is public in the generated browser bundle and is not a secret.
 
 For a local production preview, copy `.env.example` to `.env.local`, fill in the measurement ID, then run `bun run build` and `bun run preview`. Normal `bun run dev` never loads analytics. Blank or invalid IDs disable tracking. To disable production analytics, clear the Actions variable and redeploy.

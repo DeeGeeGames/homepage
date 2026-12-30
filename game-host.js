@@ -1,3 +1,5 @@
+import { trackGameLaunch } from './analytics.js';
+
 // The games do not currently implement a host messaging protocol. A frame load
 // means only that a document loaded: it never establishes readiness, pause or save.
 export const createGameHost = function (root, callbacks) {
@@ -118,6 +120,7 @@ export const createGameHost = function (root, callbacks) {
 		candidate.src = entry.url;
 		frame = candidate;
 		slot.replaceChildren(candidate);
+		trackGameLaunch(entry.url, 'embedded');
 		timeout = window.setTimeout(function () {
 			if (token !== revision) return;
 			setStatus('This is taking longer than expected. You can show the game, try it standalone, or return to the library. Some connection and embedding errors cannot be detected here.', 'timeout');
